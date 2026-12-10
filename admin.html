@@ -1,0 +1,519 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة الأدمن — Rou Loop</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#0d0d12;--panel:#15151f;--panel2:#1a1a26;--line:#262638;--gold:#f5c518;--gold2:#dfaa00;--text:#eceaf2;--muted:#9c9cb4;--green:#00e676;--red:#ff5252}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;flex-wrap:wrap}
+  .logo{font-size:23px;font-weight:800;color:var(--gold)}
+  .logo small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .btn{display:inline-block;border:none;cursor:pointer;border-radius:9px;padding:9px 17px;font-size:13.5px;font-weight:700;font-family:inherit}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111}
+  .btn-dark{background:#252535;color:var(--text);border:1px solid var(--line)}
+  .btn-green{background:var(--green);color:#07130c}
+  .btn-red{background:#3a1620;color:#ffb3c2;border:1px solid #8a2f47}
+  .btn-sm{padding:6px 12px;font-size:12.5px}
+  section.block{padding:32px 0}
+  .sec-title{font-size:26px;font-weight:800;margin-bottom:6px}
+  .sec-title span{color:var(--gold)}
+  .sec-sub{color:var(--muted);margin-bottom:20px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+  .panel h3{margin-bottom:12px;font-size:18px}
+  .panel h3 span{color:var(--gold)}
+  label.fld{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+  input[type=text],input[type=email],input[type=password],textarea{
+    width:100%;background:#0a0a10;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 13px;font-family:inherit;font-size:14px}
+  input:focus,textarea:focus{outline:none;border-color:var(--gold)}
+  textarea{min-height:70px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:800}
+  .pill-paid{background:#123524;color:#7dffa8;border:1px solid #1f6a44}
+  .pill-free{background:#3a2430;color:#ff9a9a;border:1px solid #6b3a4a}
+  .pill-pending{background:#3a2f14;color:#ffd76a;border:1px solid #8a6d1f}
+  .pill-admin{background:#1d2f4a;color:#9cc8ff;border:1px solid #2a4a75}
+  .stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px;margin-bottom:18px}
+  .statbox{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}
+  .statbox b{color:var(--gold);font-size:26px;display:block}
+  .statbox span{color:var(--muted);font-size:12.5px}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+  th{color:var(--muted);font-weight:700}
+  .reqs .row{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+  .reqs .meta{color:var(--muted);font-size:13px}
+  .reqs .acts{display:flex;gap:8px;align-items:flex-start}
+  .thumb{width:150px;border-radius:10px;border:1px solid var(--line);cursor:zoom-in;display:block}
+  .hidden{display:none!important}
+  .note{color:var(--muted);font-size:13.5px}
+  #toast{position:fixed;bottom:22px;right:22px;z-index:120;background:#123524;color:#b9ffd2;border:1px solid #1f6a44;border-radius:12px;padding:13px 20px;font-weight:700;font-size:14px;display:none;max-width:min(92vw,480px)}
+  footer.site{border-top:1px solid var(--line);padding:24px 0 34px;color:#6d6d86;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <div class="logo">Rou Loop <small>لوحة تحكم الأدمن — الطلبات والمستخدمين والتحديثات</small></div>
+    <nav style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-dark" href="index.html">🏠 الموقع</a>
+      <a class="btn btn-dark" href="account.html">👤 حسابي</a>
+      <button type="button" class="btn btn-red hidden" id="btnLogout">خروج</button>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="block">
+    <h2 class="sec-title">لوحة <span>الأدمن</span></h2>
+    <p class="sec-sub">سجل بحساب الأدمن (اللي عملته من setup_admin.php). من هنا بتوافق على طلبات فتح التحميل، تفعّل/تلغي اشتراكات، تحذف مستخدمين، وتنشر تحديثات البرنامج.</p>
+
+    <div class="panel" id="loginPanel" style="max-width:520px">
+      <h3>🔐 دخول <span>الأدمن</span></h3>
+      <form id="adminLoginForm">
+        <label class="fld">البريد الإلكتروني (أو رقم التليفون)</label>
+        <input type="text" id="adId" required>
+        <label class="fld">كلمة المرور</label>
+        <input type="password" id="adPass" required>
+        <div style="margin-top:16px"><button type="submit" class="btn btn-gold" style="padding:12px 22px">دخول اللوحة ✔</button></div>
+      </form>
+      <p class="note" style="margin-top:12px">لسه معملتش حساب أدمن؟ افتح <a href="setup_admin.php">setup_admin.php</a> مرة واحدة (وبعدين امسح الملف).</p>
+    </div>
+
+    <div class="hidden panel" id="ghLoginBox" style="max-width:520px">
+      <h3>🔐 دخول لوحة التعديل <span>(GitHub — من غير جهازك)</span></h3>
+      <form id="ghLoginForm">
+        <label class="fld">GitHub Token (Fine-grained — صلاحية Contents: Read and write على ريبو rouloop-website)</label>
+        <input id="ghTokenInput" type="password" class="inp" dir="ltr" required placeholder="github_pat_...">
+        <div style="margin-top:16px"><button type="submit" class="btn btn-gold" style="padding:12px 22px">دخول لوحة التعديل ✔</button></div>
+      </form>
+      <p class="note" style="margin-top:12px">أول مرة؟ اعمل توكن من GitHub: صورتك فوق ← Settings ← Developer settings ← Personal access tokens ← Fine-grained tokens ← Generate new token ← اختار ريبو rouloop-website ← Permissions: Contents = Read and write ← انسخ التوكن والصقه هنا. التوكن بيتحفظ في متصفحك بس.</p>
+    </div>
+
+    <div class="hidden" id="adminDash">
+      <div class="stats">
+        <div class="statbox"><b id="stUsers">0</b><span>مستخدم</span></div>
+        <div class="statbox"><b id="stPaid">0</b><span>اشتراك مفعّل</span></div>
+        <div class="statbox"><b id="stPending">0</b><span>طلب فتح منتظر</span></div>
+        <div class="statbox"><b id="stUpdates">0</b><span>تحديثات منشورة</span></div>
+      </div>
+
+      <div class="panel reqs">
+        <h3>📨 طلبات <span>فتح التحميل</span> <button type="button" class="btn btn-dark btn-sm" id="btnRefresh" style="float:left">↻ تحديث</button></h3>
+        <div id="reqList"></div>
+      </div>
+
+      <div class="panel">
+        <h3>👥 <span>المستخدمين</span></h3>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>الاسم</th><th>البريد / التليفون</th><th>الدور</th><th>الاشتراك</th><th>ينتهي</th><th>إجراءات</th></tr></thead>
+            <tbody id="userRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>🚀 نشر <span>تحديث جديد</span></h3>
+        <p class="note" style="margin-bottom:10px">ارفع ملف Setup الجديد هنا برقم إصدار أعلى (مثال 4.2.0). المشتركين هيظهرلهم في البرنامج «يتوفر تحديث الآن» ويقدروا يحدثوا تلقائياً. التحديث مقفول لغير المشتركين.</p>
+        <form id="pubForm">
+          <label class="fld">رقم الإصدار</label>
+          <input type="text" id="upVer" required placeholder="4.2.0">
+          <label class="fld">ملاحظات التحديث (بتظهر للمستخدم في البرنامج)</label>
+          <textarea id="upNotes" placeholder="مثال: إصلاح ماوس + تحسين أداء..."></textarea>
+          <label class="fld">ملف Rou_Loop_Setup.exe الجديد</label>
+          <input type="file" id="upFile" accept=".exe" required>
+          <div style="margin-top:14px"><button type="submit" class="btn btn-gold" style="padding:12px 22px">نشر التحديث ✔</button></div>
+        </form>
+        <div id="updList" style="margin-top:16px"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="site"><div class="wrap">Rou Loop Admin — التحكم الكامل في الاشتراكات والتحديثات من مكان واحد.</div></footer>
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var toastEl=document.getElementById("toast"), toastTimer=null;
+  function toast(msg,ok){
+    toastEl.textContent=msg; toastEl.style.display="block";
+    toastEl.style.background=ok?"#123524":"#4a1622";
+    toastEl.style.borderColor=ok?"#1f6a44":"#8a2f47";
+    toastEl.style.color=ok?"#b9ffd2":"#ffc2cf";
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.style.display="none";},4500);
+  }
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+  /* ===== Dual backend: PC PHP server (email/pass) OR GitHub data (permanent) ===== */
+  var GH_MODE = (location.hostname.indexOf('surge.sh')>=0 || location.hostname.indexOf('github.io')>=0);
+  var USE_PC_API = false;
+  var TUNNEL_BASE = 'https://answered-pipeline-burlington-thou.trycloudflare.com';
+  var GH_REPO = 'rwedahmed-dev/rouloop-website';
+  var GH_TOKEN_KEY = 'rouloopGhToken';
+  var DATA = null, DATA_SHA = null, saveTimer = null;
+  function ghToken(){ try{ return localStorage.getItem(GH_TOKEN_KEY)||''; }catch(e){ return ''; } }
+  function tokH(extra){
+    var h = extra || {};
+    try{ var t=localStorage.getItem('rouloopPcToken'); if(t) h['X-Token']=t; }catch(e){}
+    return h;
+  }
+  function ghFetch(path, method, body){
+    return fetch('https://api.github.com/repos/'+GH_REPO+'/contents/'+path, {
+      method: method||'GET',
+      headers: { Authorization:'Bearer '+ghToken(), Accept:'application/vnd.github+json', 'Content-Type':'application/json' },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  }
+  function b64decode(str){
+    var bin = atob(String(str||'').replace(/\n/g,''));
+    var bytes = Uint8Array.from(bin, function(c){ return c.charCodeAt(0); });
+    return new TextDecoder().decode(bytes);
+  }
+  function b64encode(str){
+    var bytes = new TextEncoder().encode(str); var bin='';
+    bytes.forEach(function(b){ bin += String.fromCharCode(b); });
+    return btoa(bin);
+  }
+  function ghLoadData(){
+    return ghFetch('data.json').then(function(r){ if(!r.ok) throw new Error('bad'); return r.json(); }).then(function(j){
+      DATA_SHA = j.sha;
+      DATA = JSON.parse(b64decode(j.content||''));
+      if(!DATA.users) DATA.users=[];
+      if(!DATA.requests) DATA.requests=[];
+      if(!DATA.updates) DATA.updates=[];
+      return DATA;
+    });
+  }
+  function ghSaveData(){
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function(){
+      ghFetch('data.json','PUT',{
+        message:'Update site data '+new Date().toISOString(),
+        content:b64encode(JSON.stringify(DATA,null,2)),
+        sha:DATA_SHA, branch:'master'
+      }).then(function(r){ return r.json(); }).then(function(j){
+        if(j.content && j.content.sha) DATA_SHA = j.content.sha;
+        toast('✔ تم الحفظ على GitHub', true);
+      }).catch(function(){ toast('خطأ في الحفظ على GitHub', false); });
+    }, 500);
+  }
+  function ghFileToB64(file){
+    return new Promise(function(resolve){
+      var rd = new FileReader();
+      rd.onload = function(){ resolve(String(rd.result).split(',')[1]||''); };
+      rd.onerror = function(){ resolve(''); };
+      rd.readAsDataURL(file);
+    });
+  }
+  function sha256Hex(file){
+    return file.arrayBuffer().then(function(buf){
+      return crypto.subtle.digest('SHA-256', buf);
+    }).then(function(hash){
+      return Array.from(new Uint8Array(hash)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
+    }).catch(function(){ return ''; });
+  }
+  function ghPublishUpdate(version, notes, file){
+    var safeVer = String(version||'').replace(/[^0-9A-Za-z.\-]/g,'');
+    var fileName = 'RouLoop_Setup_v'+safeVer+'.exe';
+    return sha256Hex(file).then(function(sha){
+      return ghFileToB64(file).then(function(b64){
+        var path = 'updates/'+fileName;
+        return ghFetch(path).then(function(r){ return r.ok ? r.json() : null; }).catch(function(){ return null; }).then(function(existing){
+          var body = { message:'Publish update v'+version, content:b64, branch:'master' };
+          if(existing && existing.sha) body.sha = existing.sha;
+          return ghFetch(path,'PUT',body);
+        }).then(function(r){ return r.json(); }).then(function(j){
+          if(!(j.content && j.content.path)) throw new Error('upload failed');
+          DATA.updates.unshift({ id:Date.now(), version:version, file_name:fileName, sha256:sha, size:file.size, notes:notes||'', created_at:new Date().toISOString().slice(0,19).replace('T',' ') });
+          ghSaveData();
+          return { ok:true, message:'تم نشر التحديث '+version };
+        });
+      });
+    }).catch(function(e){ return { ok:false, message:'تعذر رفع ملف التحديث' }; });
+  }
+  function ghSimulateJson(action, body){
+    body = body||{};
+    var id = body.id;
+    function userById(uid){ return DATA.users.find(function(u){ return String(u.id)===String(uid); }); }
+    switch(action){
+      case 'me': return Promise.resolve(ghToken() ? {ok:true, user:{id:1,name:'Admin (GitHub)',email:'token',role:'admin'}} : {ok:false});
+      case 'logout': try{ localStorage.removeItem(GH_TOKEN_KEY); }catch(e){} return Promise.resolve({ok:true});
+      case 'admin_requests': {
+        var reqs = DATA.requests.map(function(r){
+          var u = userById(r.user_id) || {};
+          var o = {}; for(var k in r) o[k]=r[k];
+          o.user_name=u.name||('مستخدم #'+r.user_id); o.user_email=u.email||''; o.user_phone=u.phone||'';
+          return o;
+        });
+        reqs.sort(function(a,b){ var pa=a.status==='pending'?0:1, pb=b.status==='pending'?0:1; return pa!==pb ? pa-pb : (parseInt(b.id,10)-parseInt(a.id,10)); });
+        return Promise.resolve({ok:true, requests:reqs});
+      }
+      case 'decide_request': {
+        var rq = DATA.requests.find(function(r){return String(r.id)===String(id);});
+        if(!rq) return Promise.resolve({ok:false,message:'الطلب غير موجود'});
+        if(rq.status!=='pending') return Promise.resolve({ok:false,message:'الطلب ده اتبت فيه خلاص'});
+        rq.status = (body.decision==='approve') ? 'approved' : 'rejected';
+        if(rq.status==='approved'){
+          var u1 = userById(rq.user_id);
+          if(u1){ u1.is_paid=1; var d=new Date(Date.now()+365*24*3600*1000); u1.paid_until=d.toISOString().slice(0,19).replace('T',' '); }
+        }
+        ghSaveData();
+        return Promise.resolve({ok:true,status:rq.status});
+      }
+      case 'admin_users': return Promise.resolve({ok:true, users:DATA.users});
+      case 'set_paid': {
+        var u2 = userById(body.user_id); if(!u2) return Promise.resolve({ok:false,message:'مستخدم غير صحيح'});
+        if(body.paid){ var d2=new Date(Date.now()+(parseInt(body.days,10)||365)*24*3600*1000); u2.is_paid=1; u2.paid_until=d2.toISOString().slice(0,19).replace('T',' '); }
+        else { u2.is_paid=0; u2.paid_until=null; }
+        ghSaveData(); return Promise.resolve({ok:true});
+      }
+      case 'set_role': {
+        var u3 = userById(body.user_id); if(u3) u3.role=body.role; ghSaveData();
+        return Promise.resolve({ok:true});
+      }
+      case 'delete_user': {
+        DATA.users = DATA.users.filter(function(u){return String(u.id)!==String(body.user_id);});
+        DATA.requests = DATA.requests.filter(function(r){return String(r.user_id)!==String(body.user_id);});
+        ghSaveData(); return Promise.resolve({ok:true});
+      }
+      case 'updates_list': return Promise.resolve({ok:true, updates:DATA.updates});
+    }
+    return Promise.resolve({ok:false,message:'غير معروف'});
+  }
+  function api(action, body){
+    if (USE_PC_API) {
+      return fetch(TUNNEL_BASE+"/api.php?action="+action,{method:"POST",credentials:"include",headers:tokH({"Content-Type":"application/json"}),body:JSON.stringify(body||{})})
+        .then(function(r){return r.json();});
+    }
+    if (GH_MODE) return ghSimulateJson(action, body||{});
+    return fetch("api.php?action="+action,{method:"POST",credentials:"include",headers:tokH({"Content-Type":"application/json"}),body:JSON.stringify(body||{})})
+      .then(function(r){return r.json();});
+  }
+  function apiGet(action){
+    if (USE_PC_API) return fetch(TUNNEL_BASE+"/api.php?action="+action,{credentials:"include",headers:tokH()}).then(function(r){return r.json();});
+    if (GH_MODE) return ghSimulateJson(action,{});
+    return fetch("api.php?action="+action,{credentials:"include",headers:tokH()}).then(function(r){return r.json();});
+  }
+
+  function showDash(){
+    $("loginPanel").classList.add("hidden");
+    $("ghLoginBox").classList.add("hidden");
+    $("adminDash").classList.remove("hidden");
+    $("btnLogout").classList.remove("hidden");
+    loadAll();
+  }
+  function showLogin(){
+    $("adminDash").classList.add("hidden");
+    $("loginPanel").classList.remove("hidden");
+    if (GH_MODE) $("ghLoginBox").classList.remove("hidden");
+    $("btnLogout").classList.add("hidden");
+  }
+
+  $("adminLoginForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    if (GH_MODE && !USE_PC_API) {
+      fetch(TUNNEL_BASE+"/api.php?action=login",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({identifier:$("adId").value.trim(),password:$("adPass").value})})
+        .then(function(r){return r.json();})
+        .then(function(d){
+          if(d.ok && d.user && d.user.role==="admin"){
+            USE_PC_API=true;
+            try{ if(d.token) localStorage.setItem('rouloopPcToken', d.token); }catch(err){}
+            toast("✔ أهلاً بيك في لوحة الأدمن (وضع السيرفر)",true); $("adPass").value=""; showDash();
+          }
+          else if(d.ok){ toast("الحساب ده مش أدمن",false); }
+          else toast(d.message||"بيانات الدخول غير صحيحة",false);
+        }).catch(function(){ toast("تعذر الاتصال بالسيرفر — شغّل «تشغيل موقع Rou Loop» على جهازك الأول",false); });
+      return;
+    }
+    api("login",{identifier:$("adId").value.trim(),password:$("adPass").value}).then(function(d){
+      if(d.ok && d.user && d.user.role==="admin"){ toast("✔ أهلاً بيك في لوحة الأدمن",true); $("adPass").value=""; showDash(); }
+      else if(d.ok){ toast("الحساب ده مش أدمن",false); }
+      else toast(d.message||"بيانات الدخول غير صحيحة",false);
+    }).catch(function(){ toast("تعذر الاتصال بالسيرفر",false); });
+  });
+
+  $("ghLoginForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var tok = $("ghTokenInput").value.trim();
+    if (tok.indexOf('email=')===0) tok = tok.slice(6);
+    try{ localStorage.setItem(GH_TOKEN_KEY, tok); }catch(err){}
+    ghLoadData().then(function(){
+      toast("✔ تم الدخول — وضع التعديل الدائم (GitHub)",true);
+      $("ghTokenInput").value="";
+      showDash();
+    }).catch(function(){
+      toast("التوكن غير صحيح أو صلاحياته ناقصة — تأكد إن الصلاحية Contents = Read and write على ريبو rouloop-website",false);
+    });
+  });
+
+  $("btnLogout").addEventListener("click",function(){
+    USE_PC_API=false;
+    try{ localStorage.removeItem('rouloopPcToken'); localStorage.removeItem(GH_TOKEN_KEY); }catch(e){}
+    api("logout",{}).finally(function(){ showLogin(); toast("تم الخروج",true); });
+  });
+  $("btnRefresh").addEventListener("click",loadAll);
+
+  function loadAll(){ loadRequests(); loadUsers(); loadUpdates(); }
+
+  function loadRequests(){
+    api("admin_requests",{}).then(function(d){
+      var box=$("reqList"); box.innerHTML="";
+      if(!d.ok){ box.innerHTML='<p class="note">تعذر تحميل الطلبات.</p>'; return; }
+      var reqs=d.requests||[];
+      var pending=reqs.filter(function(r){return r.status==="pending";});
+      $("stPending").textContent=pending.length;
+      if(!reqs.length){ box.innerHTML='<p class="note">مفيش طلبات لسه. أول ما عميل يدفع ويرفع سكرين شوت هيظهر هنا.</p>'; return; }
+      reqs.forEach(function(r){
+        var row=document.createElement("div"); row.className="row";
+        var method=r.method==="vodafone"?"فودافون كاش":"انستاباي";
+        var st = r.status==="approved" ? '<span class="pill pill-paid">اتفتح ✔</span>'
+               : r.status==="rejected" ? '<span class="pill pill-free">مرفوض</span>'
+               : '<span class="pill pill-pending">منتظر قرارك</span>';
+        var left=document.createElement("div");
+        left.innerHTML='<b>'+esc(r.user_name||("مستخدم #"+r.user_id))+'</b> — '+esc(method)+' '+esc(r.amount)+' جنيه '+st+
+          '<br><span class="meta">'+esc(r.user_email||"")+(r.user_phone?" • "+esc(r.user_phone):"")+'</span>'+
+          '<br><span class="meta">حوّل من: '+esc(r.sender_phone||"-")+(r.reference?' • مرجع: '+esc(r.reference):'')+'<br>التاريخ: '+esc(r.created_at||'')+'</span>';
+        var right=document.createElement("div"); right.className="acts";
+        if(r.screenshot){
+          if(GH_MODE && !USE_PC_API){
+            var sp=document.createElement("span"); sp.className="note"; sp.textContent="📷 سكرين شوت التحويل على سيرفر جهازك";
+            right.appendChild(sp);
+          } else {
+            var a=document.createElement("a");
+            a.href="view-shot.php?id="+encodeURIComponent(r.id); a.target="_blank"; a.rel="noopener";
+            var im=document.createElement("img"); im.className="thumb"; im.src="view-shot.php?id="+encodeURIComponent(r.id); im.alt="سكرين شوت التحويل"; im.loading="lazy";
+            a.appendChild(im); right.appendChild(a);
+          }
+        }
+        if(r.status==="pending"){
+          var bA=document.createElement("button"); bA.type="button"; bA.className="btn btn-green btn-sm"; bA.textContent="✔ موافقة وفتح التحميل";
+          bA.addEventListener("click",function(){ decide(r.id,"approve"); });
+          var bR=document.createElement("button"); bR.type="button"; bR.className="btn btn-red btn-sm"; bR.textContent="✖ رفض";
+          bR.addEventListener("click",function(){ decide(r.id,"reject"); });
+          right.appendChild(bA); right.appendChild(bR);
+        }
+        row.appendChild(left); row.appendChild(right);
+        box.appendChild(row);
+      });
+    }).catch(function(){});
+  }
+
+  function decide(id, decision){
+    if(decision==="reject" && !confirm("رفض الطلب ده؟ العميل هيشوف «مرفوض» ويقدر يبعت تاني.")) return;
+    api("decide_request",{id:id,decision:decision}).then(function(d){
+      if(d.ok){ toast(decision==="approve"?"✔ تمت الموافقة — التحميل اتفتح للعميل":"تم رفض الطلب",true); loadAll(); }
+      else toast(d.message||"تعذر تنفيذ القرار",false);
+    }).catch(function(){ toast("تعذر الاتصال بالسيرفر",false); });
+  }
+
+  function loadUsers(){
+    api("admin_users",{}).then(function(d){
+      var tb=$("userRows"); tb.innerHTML="";
+      if(!d.ok){ return; }
+      var users=d.users||[];
+      $("stUsers").textContent=users.length;
+      $("stPaid").textContent=users.filter(function(u){return (u.is_paid==1||u.is_paid===true);}).length;
+      users.forEach(function(u){
+        var tr=document.createElement("tr");
+        var paid = (u.is_paid==1||u.is_paid===true);
+        var rolePill = u.role==="admin" ? '<span class="pill pill-admin">أدمن</span>' : '<span class="pill pill-free">مستخدم</span>';
+        tr.innerHTML='<td><b>'+esc(u.name)+'</b><br><span style="color:var(--muted);font-size:12px">#'+esc(u.id)+'</span></td>'+
+          '<td>'+esc(u.email)+(u.phone?'<br>'+esc(u.phone):'')+'</td>'+
+          '<td>'+rolePill+'</td>'+
+          '<td>'+(paid?'<span class="pill pill-paid">مفعّل ✔</span>':'<span class="pill pill-free">مش مشترك</span>')+'</td>'+
+          '<td>'+esc(u.paid_until||"—")+'</td>';
+        var td=document.createElement("td");
+        var b1=document.createElement("button"); b1.type="button"; b1.className="btn btn-sm "+(paid?"btn-red":"btn-green");
+        b1.textContent=paid?"إلغاء الاشتراك":"تفعيل الاشتراك";
+        b1.addEventListener("click",function(){
+          api("set_paid",{user_id:u.id,paid:paid?0:1,days:365}).then(function(dd){
+            toast(dd.ok?(paid?"تم إلغاء الاشتراك":"تم تفعيل الاشتراك ✔"):(dd.message||"خطأ"), !!dd.ok); loadUsers();
+          });
+        });
+        var b2=document.createElement("button"); b2.type="button"; b2.className="btn btn-dark btn-sm";
+        b2.textContent=(u.role==="admin")?"جعله مستخدم":"جعله أدمن";
+        b2.addEventListener("click",function(){
+          var nr=(u.role==="admin")?"user":"admin";
+          if(!confirm("تغيير دور "+u.name+" إلى "+nr+"؟")) return;
+          api("set_role",{user_id:u.id,role:nr}).then(function(dd){ toast(dd.ok?"تم ✔":(dd.message||"خطأ"),!!dd.ok); loadUsers(); });
+        });
+        var b3=document.createElement("button"); b3.type="button"; b3.className="btn btn-red btn-sm"; b3.textContent="حذف";
+        b3.addEventListener("click",function(){
+          if(!confirm("حذف حساب "+u.name+" نهائياً بكل طلباته؟")) return;
+          api("delete_user",{user_id:u.id}).then(function(dd){ toast(dd.ok?"تم الحذف ✔":(dd.message||"خطأ"),!!dd.ok); loadUsers(); loadRequests(); });
+        });
+        td.appendChild(b1); td.appendChild(document.createTextNode(" "));
+        td.appendChild(b2); td.appendChild(document.createTextNode(" "));
+        td.appendChild(b3);
+        tr.appendChild(td);
+        tb.appendChild(tr);
+      });
+    }).catch(function(){});
+  }
+
+  function loadUpdates(){
+    apiGet("updates_list").then(function(d){
+      var box=$("updList"); box.innerHTML="";
+      var ups=(d&&d.updates)||[];
+      $("stUpdates").textContent=ups.length;
+      if(!ups.length){ box.innerHTML='<p class="note">لسه مفيش تحديثات منشورة. أول تحديث تنشره هيوصل للمشتركين في البرنامج فوراً.</p>'; return; }
+      ups.forEach(function(u,i){
+        var div=document.createElement("div"); div.className="reqs";
+        div.innerHTML='<div class="row"><div><b>إصدار '+esc(u.version)+'</b> '+(i===0?'<span class="pill pill-paid">الأحدث</span>':'')+'<br><span class="meta">'+esc(u.created_at||'')+' • '+esc(Math.round((u.size||0)/1024))+' KB</span>'+(u.notes?'<br><span class="meta">'+esc(u.notes)+'</span>':'')+'</div></div>';
+        box.appendChild(div);
+      });
+    }).catch(function(){});
+  }
+
+  $("pubForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var f=$("upFile").files&&$("upFile").files[0];
+    if(!f){ toast("اختر ملف الـ Setup أولاً",false); return; }
+    var fd=new FormData();
+    fd.append("version",$("upVer").value.trim());
+    fd.append("notes",$("upNotes").value.trim());
+    fd.append("file",f);
+    if (GH_MODE && !USE_PC_API) {
+      ghPublishUpdate($("upVer").value.trim(), $("upNotes").value.trim(), f).then(function(d){
+        if(d.ok){ toast("✔ "+(d.message||"تم نشر التحديث"),true); $("upVer").value=""; $("upNotes").value=""; $("upFile").value=""; loadUpdates(); }
+        else toast(d.message||"تعذر النشر",false);
+      }).catch(function(){ toast("تعذر رفع التحديث على GitHub",false); });
+      return;
+    }
+    fetch((USE_PC_API?TUNNEL_BASE+"/api.php?action=publish_update":"api.php?action=publish_update"),{method:"POST",credentials:"include",headers:tokH(),body:fd})
+      .then(function(r){return r.json();})
+      .then(function(d){
+        if(d.ok){ toast("✔ "+(d.message||"تم نشر التحديث"),true); $("upVer").value=""; $("upNotes").value=""; $("upFile").value=""; loadUpdates(); }
+        else toast(d.message||"تعذر النشر",false);
+      }).catch(function(){ toast("تعذر الاتصال بالسيرفر",false); });
+  });
+
+  // auto-login check
+  if (GH_MODE) {
+    // show token box alongside email login on permanent domains
+    $("ghLoginBox").classList.remove("hidden");
+    var savedPcTok = null;
+    try { savedPcTok = localStorage.getItem('rouloopPcToken'); } catch(e) {}
+    if (savedPcTok && TUNNEL_BASE.indexOf('__')!==0) {
+      fetch(TUNNEL_BASE+"/api.php?action=me",{method:"POST",credentials:"include",headers:tokH({"Content-Type":"application/json"}),body:JSON.stringify({token:savedPcTok})})
+        .then(function(r){return r.json();})
+        .then(function(d){ if(d.ok && d.user && d.user.role==="admin"){ USE_PC_API=true; showDash(); } })
+        .catch(function(){});
+    } else if (ghToken()) {
+      ghLoadData().then(function(){ showDash(); }).catch(function(){});
+    }
+  } else {
+    api("me",{}).then(function(d){
+      if(d.ok && d.user && d.user.role==="admin") showDash();
+    }).catch(function(){});
+  }
+})();
+</script>
+</body>
+</html>

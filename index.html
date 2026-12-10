@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rou Loop v4.1 — تحسين GameLoop و PUBG Mobile</title>
+<meta name="description" content="برنامج Rou Loop: اكتشاف تلقائي لـ GameLoop وPUBG، تحكم كامل في جرافيك اللعبة والفريمات، إصلاح ماوس، وتويكات أداء. سكرين شوتس حقيقية وفيدباك المستخدمين.">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg:#0d0d12; --panel:#15151f; --panel2:#1a1a26; --line:#262638;
+    --gold:#f5c518; --gold2:#dfaa00; --text:#eceaf2; --muted:#9c9cb4;
+    --green:#00e676; --red:#ff5252; --blue:#2aabee;
+  }
+  html { scroll-behavior: smooth; }
+  body { background:var(--bg); color:var(--text); font-family:"Segoe UI", Tahoma, Arial, sans-serif; line-height:1.7; }
+  a { color:var(--gold); text-decoration:none; }
+  a:hover { text-decoration:underline; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 20px; }
+
+  header.site {
+    position:sticky; top:0; z-index:50;
+    background:rgba(13,13,18,.92); backdrop-filter: blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav { display:flex; align-items:center; justify-content:space-between; padding:12px 0; gap:12px; flex-wrap:wrap; }
+  .logo { font-size:24px; font-weight:800; color:var(--gold); letter-spacing:.5px; }
+  .logo small { display:block; font-size:11px; color:var(--muted); font-weight:400; }
+  .nav-links { display:flex; gap:18px; flex-wrap:wrap; font-size:14px; }
+  .nav-links a { color:var(--text); }
+  .nav-links a:hover { color:var(--gold); text-decoration:none; }
+
+  .btn {
+    display:inline-block; border:none; cursor:pointer; border-radius:10px;
+    padding:12px 22px; font-size:15px; font-weight:700; font-family:inherit;
+    transition:transform .08s ease, filter .15s ease;
+  }
+  .btn:active { transform:scale(.98); }
+  .btn-gold { background:linear-gradient(135deg,var(--gold),var(--gold2)); color:#111; }
+  .btn-gold:hover { filter:brightness(1.08); text-decoration:none; }
+  .btn-dark { background:#252535; color:var(--text); border:1px solid var(--line); }
+  .btn-dark:hover { text-decoration:none; border-color:var(--gold); }
+  .btn-green { background:var(--green); color:#07130c; }
+  .btn-green:hover { text-decoration:none; filter:brightness(1.06); }
+
+  .hero { padding:64px 0 40px; text-align:center; }
+  .hero .badge {
+    display:inline-block; background:#1e1e2e; border:1px solid var(--gold);
+    color:var(--gold); border-radius:999px; padding:4px 16px; font-size:13px; font-weight:700;
+  }
+  .hero h1 { font-size:46px; margin:18px 0 8px; }
+  .hero h1 span { color:var(--gold); }
+  .hero p.lead { color:var(--muted); font-size:18px; max-width:760px; margin:0 auto 26px; }
+  .hero .cta { display:flex; gap:12px; justify-content:center; flex-wrap:wrap; }
+  .hero .stats { display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-top:34px; }
+  .stat {
+    background:var(--panel); border:1px solid var(--line); border-radius:12px;
+    padding:12px 22px; min-width:160px;
+  }
+  .stat b { color:var(--gold); font-size:20px; display:block; }
+  .stat span { color:var(--muted); font-size:12px; }
+
+  section.block { padding:44px 0; }
+  .sec-title { font-size:30px; font-weight:800; margin-bottom:6px; }
+  .sec-title span { color:var(--gold); }
+  .sec-sub { color:var(--muted); margin-bottom:26px; max-width:820px; }
+
+  .feat-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:16px; }
+  .feat {
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px;
+  }
+  .feat .ico { font-size:28px; margin-bottom:8px; }
+  .feat h3 { font-size:17px; margin-bottom:6px; color:var(--gold); }
+  .feat p { color:var(--muted); font-size:14px; }
+
+  .shot-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(330px,1fr)); gap:18px; }
+  .shot {
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden;
+    cursor:pointer;
+  }
+  .shot:hover { border-color:var(--gold); }
+  .shot img { width:100%; display:block; aspect-ratio:16/10; object-fit:cover; object-position:top; }
+  .shot figcaption { padding:12px 16px; }
+  .shot figcaption b { display:block; font-size:15px; }
+  .shot figcaption span { color:var(--muted); font-size:13px; }
+
+  .ba-grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+  @media (max-width:820px){ .ba-grid{ grid-template-columns:1fr; } .hero h1{font-size:32px;} }
+  .ba-card { background:var(--panel); border:1px solid var(--line); border-radius:14px; overflow:hidden; }
+  .ba-card .tag {
+    display:inline-block; margin:12px 14px 0; padding:3px 14px; border-radius:999px;
+    font-size:13px; font-weight:800;
+  }
+  .tag-before { background:#3a2430; color:#ff9a9a; border:1px solid #6b3a4a; }
+  .tag-after { background:#123524; color:#7dffa8; border:1px solid #1f6a44; }
+  .ba-card img { width:100%; display:block; aspect-ratio:16/10; object-fit:cover; object-position:top; margin-top:10px; }
+  .ba-card p { padding:14px 18px 18px; color:var(--muted); font-size:14px; }
+  .ba-card p b { color:var(--text); }
+
+  .steps { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:16px; }
+  .step { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .step .n {
+    width:36px; height:36px; border-radius:50%; background:var(--gold); color:#111;
+    display:flex; align-items:center; justify-content:center; font-weight:800; margin-bottom:10px;
+  }
+  .step h3 { margin-bottom:6px; }
+  .step p { color:var(--muted); font-size:14px; }
+  .step code { background:#0a0a10; border:1px solid var(--line); border-radius:6px; padding:1px 7px; color:var(--gold); font-size:12.5px; }
+
+  .fb-wrap { display:grid; grid-template-columns:1fr 1.1fr; gap:18px; align-items:start; }
+  @media (max-width:900px){ .fb-wrap{ grid-template-columns:1fr; } }
+  .panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:22px; }
+  .panel h3 { margin-bottom:14px; font-size:19px; }
+  .panel h3 span { color:var(--gold); }
+  label.fld { display:block; font-size:13px; color:var(--muted); margin:12px 0 5px; }
+  input[type=text], textarea, select {
+    width:100%; background:#0a0a10; color:var(--text); border:1px solid var(--line);
+    border-radius:10px; padding:11px 13px; font-family:inherit; font-size:14px;
+  }
+  textarea { min-height:96px; resize:vertical; }
+  input[type=text]:focus, textarea:focus, select:focus { outline:none; border-color:var(--gold); }
+  .stars { display:flex; gap:6px; direction:ltr; }
+  .stars button {
+    background:none; border:none; font-size:28px; cursor:pointer; color:#3c3c50; padding:0; line-height:1;
+  }
+  .stars button.on { color:var(--gold); }
+  .up-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .up-box {
+    border:1.5px dashed #3a3a52; border-radius:12px; padding:14px; text-align:center; cursor:pointer;
+  }
+  .up-box:hover { border-color:var(--gold); }
+  .up-box span { color:var(--muted); font-size:13px; display:block; }
+  .up-box img { width:100%; border-radius:8px; margin-top:10px; display:none; }
+  .fb-actions { margin-top:16px; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .fb-note { color:var(--muted); font-size:12px; }
+
+  .comment {
+    background:var(--panel2); border:1px solid var(--line); border-radius:12px;
+    padding:16px 18px; margin-bottom:12px;
+  }
+  .comment .head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .comment .who { font-weight:800; }
+  .comment .when { color:var(--muted); font-size:12px; }
+  .comment .rate { color:var(--gold); letter-spacing:2px; direction:ltr; display:inline-block; }
+  .comment .body { margin-top:8px; color:#d8d5e4; font-size:14.5px; white-space:pre-wrap; word-break:break-word; }
+  .comment .imgs { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .comment .imgs figure { margin:0; }
+  .comment .imgs img { width:100%; border-radius:10px; border:1px solid var(--line); display:block; }
+  .comment .imgs figcaption { font-size:12px; color:var(--muted); margin-top:5px; text-align:center; }
+  .empty-note { color:var(--muted); text-align:center; padding:26px 10px; border:1.5px dashed #3a3a52; border-radius:12px; }
+
+  footer.site { border-top:1px solid var(--line); padding:34px 0 44px; margin-top:10px; }
+  .foot-grid { display:flex; justify-content:space-between; gap:22px; flex-wrap:wrap; }
+  .foot-grid .col b { color:var(--gold); display:block; margin-bottom:8px; }
+  .foot-grid .col a, .foot-grid .col span { color:var(--muted); font-size:14px; display:block; margin-bottom:5px; }
+  .foot-bottom { color:#6d6d86; font-size:12.5px; margin-top:22px; text-align:center; }
+
+  #lightbox {
+    position:fixed; inset:0; background:rgba(0,0,0,.92); z-index:100;
+    display:none; align-items:center; justify-content:center; padding:24px;
+  }
+  #lightbox.open { display:flex; }
+  #lightbox img { max-width:100%; max-height:88vh; border-radius:12px; border:1px solid var(--line); }
+  #lightbox .cap { position:absolute; bottom:18px; right:0; left:0; text-align:center; color:var(--gold); font-weight:700; }
+  #lightbox .close-x {
+    position:absolute; top:16px; left:20px; background:#252535; color:#fff; border:1px solid var(--line);
+    width:42px; height:42px; border-radius:50%; font-size:20px; cursor:pointer;
+  }
+  #toast {
+    position:fixed; bottom:22px; right:22px; z-index:120; background:#123524; color:#b9ffd2;
+    border:1px solid #1f6a44; border-radius:12px; padding:13px 20px; font-weight:700; font-size:14px;
+    display:none; max-width:min(92vw,480px);
+  }
+</style>
+</head>
+<body>
+
+<header class="site">
+  <div class="wrap nav">
+    <div class="logo">Rou Loop <small>GameLoop &amp; PUBG Optimizer — v4.1</small></div>
+    <nav class="nav-links">
+      <a href="#features">المميزات</a>
+      <a href="#shots">السكرين شوتس</a>
+      <a href="#before-after">قبل / بعد</a>
+      <a href="#feedback">الفيدباك</a>
+      <a href="account.html">حسابي 🔒</a>
+      <a href="#download">التحميل</a>
+    </nav>
+    <a class="btn btn-gold" href="#download">⬇ تحميل البرنامج</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="hero">
+    <span class="badge">اكتشاف تلقائي لـ GameLoop و PUBG — من غير أي إعداد يدوي</span>
+    <h1>Rou Loop <span>v4.1</span></h1>
+    <p class="lead">
+      برنامج ويندوز بيصلّح ويظبط محاكي <b>TAC / GameLoop 7</b> ولعبة <b>PUBG Mobile</b>:
+      دقة وفريمات حقيقية من قلب قاعدة بيانات المحاكي، تحكم كامل في جرافيك اللعبة
+      (الجودة + الفريمات + الستايل) من القتال واللوبي، وإصلاح لمشكلة الماوس اللي بيخرج من اللعبة أو بيجمّد.
+    </p>
+    <div class="cta">
+      <a class="btn btn-gold" href="#download">⬇ نزّل Rou_Loop_Setup.exe</a>
+      <a class="btn btn-dark" href="#shots">🖼 شوف السكرين شوتس</a>
+      <a class="btn btn-dark" href="#feedback">💬 سيب رأيك (فيدباك)</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>120 FPS</b><span>أعلى معدل إطارات مدعوم</span></div>
+      <div class="stat"><b>تلقائي 100%</b><span>اكتشاف المحاكي واللعبة</span></div>
+      <div class="stat"><b>7 مستويات</b><span>جرافيك من Super Smooth لـ Extreme HDR</span></div>
+      <div class="stat"><b>أوفلاين</b><span>من غير إنترنت ولا اشتراك</span></div>
+    </div>
+  </section>
+
+  <section class="block" id="features">
+    <h2 class="sec-title">المميزات <span>الرئيسية</span></h2>
+    <p class="sec-sub">كل حاجة في البرنامج حقيقية ومجربة على جهاز فعلي (GameLoop 7.0.19.05 + PUBG Mobile 4.7.0) — مش مجرد شكل.</p>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="ico">🔎</div>
+        <h3>اكتشاف تلقائي كامل</h3>
+        <p>بيتعرف على مكان تثبيت GameLoop وقاعدة بياناته وعلى PUBG (العالمية/KR/VN/TW) لوحده عند الفتح — سواء المحاكي شغال أو مقفول. ابعت البرنامج لأي حد وهيشتغل على طول.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">🎮</div>
+        <h3>تحكم كامل في جرافيك اللعبة</h3>
+        <p>مش HDR ثابت: اختر جودة القتال واللوبي (Super Smooth → Extreme HDR)، فريمات من 20 لـ 120 FPS، وستايل الألوان — بيتطبق على ملفات حفظ اللعبة نفسها (Active.sav) مع نسخة احتياطية.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">🖥</div>
+        <h3>دقة وفريمات المحاكي الحقيقية</h3>
+        <p>بيكتب في Configs.db بتاع GameLoop 7 مباشرة (الدقة + DPI + الفريمات) وبيشيل التربجرات اللي كانت بترجع إعداداتك لقيم ثابتة، وبعدين بيقفل ويفتح المحاكي ويشغّل PUBG لوحده.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">🖱</div>
+        <h3>إصلاح الماوس</h3>
+        <p>تعطيل تسريع الماوس، حصر الكيرسور جوه نافذة اللعبة بزر Ctrl، إصلاح خريطتي الماوس (Raw Input 1:1 + MouseResetTime) عشان التجميد وانحراف الكاميرا عند 180°.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">⚡</div>
+        <h3>تشغيل تلقائي للعبة</h3>
+        <p>زرار واحد بيشغّل المحاكي وPUBG من غير ما تدور على اختصارات — بنفس أمر الإقلاع الرسمي بتاع GameLoop.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">🧹</div>
+        <h3>توثيق وتسريع شامل</h3>
+        <p>فحص صحة كامل (VT-x / VBS / HVCI / Hyper-V)، تنظيف كاش المحاكي، تويكات ويندوز للأداء والبينج، وتقرير دعم يتبعت برسالة واحدة.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">🤖</div>
+        <h3>Rou AI Agent</h3>
+        <p>مساعد ذكي محلي بيصلّح المشاكل تلقائياً، ويراقب الأداء والبينج والرامات أثناء اللعب، ويحرّر الرامات عند الحاجة.</p>
+      </div>
+      <div class="feat">
+        <div class="ico">🛡</div>
+        <h3>نسخ احتياطي آمن</h3>
+        <p>قبل أي تعديل بياخد نسخة احتياطية من قاعدة بيانات المحاكي وملفات حفظ اللعبة — تقدر ترجع لأي إعدادات في ثواني.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="shots">
+    <h2 class="sec-title">سكرين شوتس <span>حقيقية</span></h2>
+    <p class="sec-sub">صور ملتقطة من البرنامج شغال فعلياً على جهاز التجربة (Intel i7-8700 • GTX 1050 • 16GB RAM). اضغط على أي صورة للتكبير.</p>
+    <div class="shot-grid" id="shotsGrid"></div>
+  </section>
+
+  <section class="block" id="before-after">
+    <h2 class="sec-title">قبل <span>/</span> بعد</h2>
+    <p class="sec-sub">قبل Rou Loop: إعدادات جرافيك اللعبة محدودة بدرجات ثابتة (HDR وخلاص) وإعدادات المحاكي بتترجع لوحدها. بعد Rou Loop: تحكم كامل بالدقة والفريمات والجودة من مكان واحد.</p>
+    <div class="ba-grid">
+      <div class="ba-card">
+        <span class="tag tag-before">قبل ❌</span>
+        <img src="images/pubg-ingame-graphics.jpg" alt="إعدادات جرافيك PUBG داخل اللعبة — HDR">
+        <p><b>داخل اللعبة:</b> الجرافيك كان <b>HDR</b> بس، والفريمات مربوطة بدرجات جاهزة. أي تعديل من بره كان بيرجع، والماوس بيخرج من اللعبة أو بيجمّد مع الانحرافات الكبيرة.</p>
+      </div>
+      <div class="ba-card">
+        <span class="tag tag-after">بعد ✔</span>
+        <img src="images/tab-pubggfx.jpg" alt="تبويب جرافيك اللعبة في Rou Loop">
+        <p><b>مع Rou Loop:</b> تبويب <b>جرافيك اللعبة</b> بيديك تحكم كامل — جودة من Super Smooth لـ Extreme HDR، فريمات 20 لـ 120، وستايل ألوان، للقتال واللوبي. البادج فوق بيوريك القيم الحالية المقروءة من اللعبة نفسها (هنا: قتال HDR • 120 FPS).</p>
+      </div>
+    </div>
+    <p class="sec-sub" style="margin-top:18px;">📸 جرّبت البرنامج على جهازك؟ صوّر سكرين شوت <b>قبل</b> و<b>بعد</b> وارفعهم مع رأيك في قسم الفيدباك تحت — الصور بتظهر فوراً مع تعليقك.</p>
+  </section>
+
+  <section class="block" id="download">
+    <h2 class="sec-title">التحميل <span>والتشغيل</span> 🔒</h2>
+    <p class="sec-sub">تحميل البرنامج والتحديثات مقفول للمشتركين فقط — اشتراك سنة كاملة بـ <b style="color:var(--gold)">50 جنيه</b>. التثبيت بيطلب صلاحيات مسؤول (UAC) عشان يكتب في إعدادات المحاكي ويوقف تسريع الماوس.</p>
+    <div class="ba-card" style="padding:22px; margin-bottom:18px; text-align:center;">
+      <div style="font-size:30px;font-weight:800;color:var(--gold)">50 جنيه / سنة</div>
+      <div style="margin-top:8px">💳 انستاباي (InstaPay): <b style="direction:ltr;display:inline-block;font-size:19px">01090867000</b></div>
+      <div>📱 فودافون كاش (Vodafone Cash): <b style="direction:ltr;display:inline-block;font-size:19px">01090867000</b></div>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="n">1</div>
+        <h3>أنشئ حسابك</h3>
+        <p>سجل بالبريد الإلكتروني أو رقم التليفون من <a href="account.html">صفحة حسابي</a> — حسابك هو اللي بيحفظ إنك دفعت.</p>
+      </div>
+      <div class="step">
+        <div class="n">2</div>
+        <h3>حوّل 50 جنيه</h3>
+        <p>انستاباي أو فودافون كاش على <b style="direction:ltr;display:inline-block">01090867000</b>، واحتفظ بــ سكرين شوت إيصال التحويل.</p>
+      </div>
+      <div class="step">
+        <div class="n">3</div>
+        <h3>ارفع السكرين شوت</h3>
+        <p>من حسابك ابعت طلب فتح التحميل مع صورة الإيصال ورقم التليفون اللي حوّلت منه. الأدمن بيراجع وبيوافق.</p>
+      </div>
+      <div class="step">
+        <div class="n">4</div>
+        <h3>حمّل وحدّث 🔓</h3>
+        <p>أول ما الأدمن يوافق، زرار التحميل هيتفتح ليك، والتحديثات الجاية هتوصلك جوه البرنامج تلقائياً (قائمة «حسابي والتحديث»). وبعد التثبيت سيب الباقي على البرنامج: دوس <b>تجهيز كل شيء</b>.</p>
+      </div>
+    </div>
+    <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
+      <a class="btn btn-green" href="account.html">👤 إنشاء حساب / تسجيل دخول للتحميل 🔒</a>
+      <a class="btn btn-dark" href="download.php?file=setup" id="homeDlBtn">⬇ تحميل (للمشتركين المفعّلين)</a>
+      <a class="btn btn-dark" href="#feedback">💬 اكتب فيدباك</a>
+    </div>
+    <p class="note" style="margin-top:12px">لو اشتراكك مفعّل بالفعل ودخلت بحسابك، زرار التحميل اللي فوق هيشتغل على طول. لو لسه مقفول، ابعت طلب الفتح بصورة التحويل من <a href="account.html">صفحة حسابي</a>.</p>
+  </section>
+
+  <section class="block" id="feedback">
+    <h2 class="sec-title">فيدباك <span>المستخدمين</span></h2>
+    <p class="sec-sub">جرّبت البرنامج؟ اكتب رأيك وقيّم تجربتك، ولو عندك سكرين شوت قبل/بعد ارفعها — تعليقك هيظهر هنا على طول. التوثيق ده بيكبر بتجاربكم.</p>
+    <div class="fb-wrap">
+      <div class="panel">
+        <h3>✍️ اكتب <span>رأيك</span></h3>
+        <form id="fbForm">
+          <label class="fld" for="fbName">الاسم</label>
+          <input type="text" id="fbName" maxlength="60" placeholder="مثال: أحمد من القاهرة" required>
+          <label class="fld">التقييم</label>
+          <div class="stars" id="fbStars" dir="ltr">
+            <button type="button" data-v="1" title="1">★</button>
+            <button type="button" data-v="2" title="2">★</button>
+            <button type="button" data-v="3" title="3">★</button>
+            <button type="button" data-v="4" title="4">★</button>
+            <button type="button" data-v="5" title="5">★</button>
+          </div>
+          <label class="fld" for="fbText">التعليق</label>
+          <textarea id="fbText" maxlength="1200" placeholder="احكي تجربتك: الدقة والفريمات، الماوس، أي مشكلة واجهتك، أو اقتراح لتطوير..." required></textarea>
+          <label class="fld">صور قبل / بعد (اختياري)</label>
+          <div class="up-row">
+            <div class="up-box" id="upBeforeBox">
+              <span>📷 صورة «قبل»</span>
+              <input type="file" id="upBefore" accept="image/*" hidden>
+              <img id="prevBefore" alt="معاينة قبل">
+            </div>
+            <div class="up-box" id="upAfterBox">
+              <span>📷 صورة «بعد»</span>
+              <input type="file" id="upAfter" accept="image/*" hidden>
+              <img id="prevAfter" alt="معاينة بعد">
+            </div>
+          </div>
+          <div class="fb-actions">
+            <button type="submit" class="btn btn-gold">نشر الفيدباك ✔</button>
+            <span class="fb-note">الصور بتتصغر تلقائياً قبل الرفع. التعليقات بتتحفظ على جهازك فوراً، وبتتبعت للسيرفر لو الموقع مستضاف بـ PHP.</span>
+          </div>
+        </form>
+      </div>
+      <div class="panel">
+        <h3>💬 آخر <span>التعليقات</span> <span id="fbCount" style="color:var(--muted); font-size:13px;"></span></h3>
+        <div id="fbList"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="col">
+        <b>Rou Loop v4.1</b>
+        <span>إعدادات GameLoop حقيقية + جرافيك PUBG كامل + إصلاح ماوس</span>
+        <span>البرنامج بيكتشف المحاكي واللعبة لوحده على أي جهاز.</span>
+      </div>
+      <div class="col">
+        <b>تواصل معانا</b>
+        <a href="https://wa.me/201090867000" target="_blank" rel="noopener">💬 واتساب: 01090867000</a>
+        <a href="https://t.me/Rou89880" target="_blank" rel="noopener">✈ تليجرام: @Rou89880</a>
+      </div>
+      <div class="col">
+        <b>روابط سريعة</b>
+        <a href="#shots">السكرين شوتس</a>
+        <a href="#before-after">قبل / بعد</a>
+        <a href="#feedback">الفيدباك</a>
+        <a href="#download">التحميل</a>
+      </div>
+    </div>
+    <div class="foot-bottom">Rou Loop — كل السكرين شوتس في الموقع ده حقيقية وملتقطة من نسخة البرنامج الشغالة. PUBG Mobile و GameLoop علامات تجارية لأصحابها.</div>
+  </div>
+</footer>
+
+<div id="lightbox">
+  <button class="close-x" id="lbClose" title="إغلاق">✕</button>
+  <img id="lbImg" alt="">
+  <div class="cap" id="lbCap"></div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------- Screenshots gallery ---------- */
+  var shots = [
+    { src: "images/tab-health.jpg", title: "الصحة والإعداد", desc: "فحص شامل: المحاكي، كرت الشاشة، VBS/Hyper-V، الاتصال بـ ADB وPUBG" },
+    { src: "images/pubg-ingame-graphics.jpg", title: "جرافيك اللعبة من جوه PUBG", desc: "شاشة Graphics الحقيقية داخل اللعبة: HDR + Extreme+ — دي الإعدادات اللي Rou Loop بيتحكم فيها" },
+    { src: "images/tab-pubggfx.jpg", title: "تبويب جرافيك اللعبة في Rou Loop", desc: "تحكم كامل: جودة وفريمات وستايل القتال واللوبي — البادج قاري القيم الحقيقية من ملفات حفظ PUBG" },
+    { src: "images/tab-display.jpg", title: "العرض والرسوميات (FPS)", desc: "دقة وDPI وفريمات المحاكي — بتتكتب في Configs.db الحقيقية بتاعة GameLoop 7" },
+    { src: "images/tab-engine.jpg", title: "المحرك والأنوية والرام", desc: "Vulkan/OpenGL/DirectX + عدد الأنوية والذاكرة المخصصة للمحاكي" },
+    { src: "images/tab-device.jpg", title: "طراز الهاتف", desc: "بروفايل جهاز وهمي للعبة (براند وموديل)" },
+    { src: "images/tab-mouse.jpg", title: "الماوس والمفاتيح (Ctrl)", desc: "حصر الكيرسور داخل اللعبة + كاميرا سلسة 1ms + مخطط مفاتيح PUBG" },
+    { src: "images/tab-storage.jpg", title: "التخزين والاسترداد", desc: "تنظيف كاش المحاكي ونسخ احتياطية من الإعدادات والحفظ" },
+    { src: "images/tab-wintweaks.jpg", title: "تسريع وتنظيف ويندوز", desc: "تحرير رامات، تقليل بينج، وإصلاحات أداء شاملة" },
+    { src: "images/tab-pccheck.jpg", title: "فحص الجهاز و VBS", desc: "VT-x / HVCI / VBS / Hyper-V — الحاجات اللي بتخلي المحاكي بطيء أو سريع" },
+    { src: "images/tab-aiagent.jpg", title: "Rou AI Agent", desc: "مساعد ذكي محلي: إصلاح تلقائي ومراقبة أداء وبينج أثناء اللعب" },
+    { src: "images/setup-done.jpg", title: "معالج التثبيت", desc: "تثبيت نظيف في Program Files مع اختصارات سطح المكتب وقائمة ابدأ" }
+  ];
+  var grid = document.getElementById("shotsGrid");
+  shots.forEach(function (s) {
+    var fig = document.createElement("figure");
+    fig.className = "shot";
+    var img = document.createElement("img");
+    img.src = s.src; img.alt = s.title; img.loading = "lazy";
+    var cap = document.createElement("figcaption");
+    var b = document.createElement("b"); b.textContent = s.title;
+    var sp = document.createElement("span"); sp.textContent = s.desc;
+    cap.appendChild(b); cap.appendChild(sp);
+    fig.appendChild(img); fig.appendChild(cap);
+    fig.addEventListener("click", function () { openLightbox(s.src, s.title); });
+    grid.appendChild(fig);
+  });
+
+  /* ---------- Lightbox ---------- */
+  var lb = document.getElementById("lightbox");
+  var lbImg = document.getElementById("lbImg");
+  var lbCap = document.getElementById("lbCap");
+  function openLightbox(src, cap) {
+    lbImg.src = src; lbCap.textContent = cap || "";
+    lb.classList.add("open");
+  }
+  function closeLightbox() { lb.classList.remove("open"); lbImg.src = ""; }
+  document.getElementById("lbClose").addEventListener("click", closeLightbox);
+  lb.addEventListener("click", function (e) { if (e.target === lb) closeLightbox(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeLightbox(); });
+
+  /* ---------- Toast ---------- */
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg, ok) {
+    toastEl.textContent = msg;
+    toastEl.style.display = "block";
+    toastEl.style.background = ok ? "#123524" : "#4a1622";
+    toastEl.style.borderColor = ok ? "#1f6a44" : "#8a2f47";
+    toastEl.style.color = ok ? "#b9ffd2" : "#ffc2cf";
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.style.display = "none"; }, 4200);
+  }
+
+  /* ---------- Feedback ---------- */
+  var LS_KEY = "rouloop_comments_v1";
+  var rating = 5;
+  var beforeData = "", afterData = "";
+
+  var starBtns = document.querySelectorAll("#fbStars button");
+  function paintStars() {
+    starBtns.forEach(function (btn) {
+      btn.classList.toggle("on", parseInt(btn.getAttribute("data-v"), 10) <= rating);
+    });
+  }
+  starBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      rating = parseInt(btn.getAttribute("data-v"), 10);
+      paintStars();
+    });
+  });
+  paintStars();
+
+  function loadLocal() {
+    try {
+      var raw = localStorage.getItem(LS_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveLocal(arr) {
+    try { localStorage.setItem(LS_KEY, JSON.stringify(arr)); }
+    catch (e) { /* quota exceeded: keep only text of newest */ 
+      try {
+        var slim = arr.map(function (c) { return { id: c.id, name: c.name, rating: c.rating, text: c.text, ts: c.ts }; });
+        localStorage.setItem(LS_KEY, JSON.stringify(slim));
+      } catch (e2) {}
+    }
+  }
+
+  function seedIfEmpty() {
+    var arr = loadLocal();
+    if (arr.length === 0) {
+      arr = [{
+        id: "seed-welcome",
+        name: "Rou Loop",
+        rating: 5,
+        text: "أهلاً بيك في قسم الفيدباك! جرّب البرنامج وسيب رأيك هنا مع سكرين شوت قبل/بعد — تجربتك بتساعد ناس تانية وبتساعدنا نطوّر Rou Loop. شكراً لدعمكم.",
+        before: "", after: "",
+        ts: Date.now() - 86400000
+      }];
+      saveLocal(arr);
+    }
+    return arr;
+  }
+
+  function fmtDate(ts) {
+    try { return new Date(ts).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" }); }
+    catch (e) { return ""; }
+  }
+
+  function starsText(n) {
+    var s = "";
+    for (var i = 1; i <= 5; i++) s += (i <= n ? "★" : "☆");
+    return s;
+  }
+
+  function renderComments(list) {
+    var box = document.getElementById("fbList");
+    box.innerHTML = "";
+    document.getElementById("fbCount").textContent = list.length ? "(" + list.length + ")" : "";
+    if (!list.length) {
+      var div = document.createElement("div");
+      div.className = "empty-note";
+      div.textContent = "لسه مفيش تعليقات — كن أول واحد يشارك تجربته!";
+      box.appendChild(div);
+      return;
+    }
+    list.slice().sort(function (a, b) { return (b.ts || 0) - (a.ts || 0); }).forEach(function (c) {
+      var card = document.createElement("div");
+      card.className = "comment";
+      var head = document.createElement("div");
+      head.className = "head";
+      var who = document.createElement("span");
+      who.className = "who";
+      who.textContent = c.name || "مستخدم";
+      var rate = document.createElement("span");
+      rate.className = "rate";
+      rate.textContent = starsText(parseInt(c.rating, 10) || 0);
+      var left = document.createElement("span");
+      left.appendChild(who); left.appendChild(document.createTextNode("  ")); left.appendChild(rate);
+      var when = document.createElement("span");
+      when.className = "when";
+      when.textContent = fmtDate(c.ts);
+      head.appendChild(left); head.appendChild(when);
+      card.appendChild(head);
+
+      var body = document.createElement("div");
+      body.className = "body";
+      body.textContent = c.text || "";
+      card.appendChild(body);
+
+      var imgs = [];
+      if (c.before) imgs.push({ src: c.before, cap: "قبل" });
+      if (c.after) imgs.push({ src: c.after, cap: "بعد" });
+      if (imgs.length) {
+        var row = document.createElement("div");
+        row.className = "imgs";
+        imgs.forEach(function (im) {
+          var f = document.createElement("figure");
+          var ii = document.createElement("img");
+          ii.src = im.src; ii.alt = im.cap; ii.loading = "lazy";
+          ii.addEventListener("click", function () { openLightbox(im.src, im.cap + " — " + (c.name || "")); });
+          ii.style.cursor = "zoom-in";
+          var fc = document.createElement("figcaption");
+          fc.textContent = im.cap;
+          f.appendChild(ii); f.appendChild(fc);
+          row.appendChild(f);
+        });
+        card.appendChild(row);
+      }
+      box.appendChild(card);
+    });
+  }
+
+  function mergeServerComments(local) {
+    // Shared comments (only when hosted with comments.php). Fail silently offline/file://.
+    try {
+      fetch("comments.php", { cache: "no-store" }).then(function (r) {
+        if (!r.ok) throw new Error("no php");
+        return r.json();
+      }).then(function (server) {
+        if (!Array.isArray(server) || !server.length) return;
+        var known = {};
+        local.forEach(function (c) { if (c.id) known[c.id] = true; });
+        var merged = local.slice();
+        server.forEach(function (c) {
+          if (c && c.id && !known[c.id]) merged.push(c);
+        });
+        renderComments(merged);
+      }).catch(function () { /* offline / static hosting: local only */ });
+    } catch (e) { /* fetch unavailable */ }
+  }
+
+  function postToServer(comment) {
+    try {
+      fetch("comments.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(comment)
+      }).catch(function () {});
+    } catch (e) {}
+  }
+
+  /* image downscale -> dataURL */
+  function fileToDataUrl(file, cb) {
+    if (!file) { cb(""); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var maxW = 900;
+        var scale = Math.min(1, maxW / img.width);
+        var w = Math.max(1, Math.round(img.width * scale));
+        var h = Math.max(1, Math.round(img.height * scale));
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        try { cb(canvas.toDataURL("image/jpeg", 0.82)); }
+        catch (e) { cb(reader.result || ""); }
+      };
+      img.onerror = function () { cb(reader.result || ""); };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { cb(""); };
+    reader.readAsDataURL(file);
+  }
+
+  function bindUpload(boxId, inputId, prevId, setter) {
+    var box = document.getElementById(boxId);
+    var input = document.getElementById(inputId);
+    var prev = document.getElementById(prevId);
+    box.addEventListener("click", function () { input.click(); });
+    input.addEventListener("change", function () {
+      var f = input.files && input.files[0];
+      if (!f) return;
+      fileToDataUrl(f, function (url) {
+        setter(url);
+        if (url) { prev.src = url; prev.style.display = "block"; }
+      });
+    });
+  }
+  bindUpload("upBeforeBox", "upBefore", "prevBefore", function (u) { beforeData = u; });
+  bindUpload("upAfterBox", "upAfter", "prevAfter", function (u) { afterData = u; });
+
+  var all = seedIfEmpty();
+  renderComments(all);
+  mergeServerComments(all);
+
+  document.getElementById("fbForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("fbName").value.trim();
+    var text = document.getElementById("fbText").value.trim();
+    if (!name || !text) { toast("اكتب الاسم والتعليق الأول", false); return; }
+    var comment = {
+      id: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8),
+      name: name.slice(0, 60),
+      rating: rating,
+      text: text.slice(0, 1200),
+      before: beforeData || "",
+      after: afterData || "",
+      ts: Date.now()
+    };
+    var arr = loadLocal();
+    arr.push(comment);
+    saveLocal(arr);
+    renderComments(arr);
+    postToServer(comment);
+    document.getElementById("fbText").value = "";
+    beforeData = ""; afterData = "";
+    document.getElementById("prevBefore").style.display = "none";
+    document.getElementById("prevAfter").style.display = "none";
+    document.getElementById("upBefore").value = "";
+    document.getElementById("upAfter").value = "";
+    toast("✔ تم نشر فيدباكك بنجاح — شكراً ليك!", true);
+    document.getElementById("fbList").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+})();
+</script>
+</body>
+</html>

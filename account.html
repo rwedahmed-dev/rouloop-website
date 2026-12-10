@@ -1,0 +1,347 @@
+﻿<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>حسابي — Rou Loop | الاشتراك والتحميل</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  :root{--bg:#0d0d12;--panel:#15151f;--panel2:#1a1a26;--line:#262638;--gold:#f5c518;--gold2:#dfaa00;--text:#eceaf2;--muted:#9c9cb4;--green:#00e676;--red:#ff5252}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI",Tahoma,Arial,sans-serif;line-height:1.7}
+  a{color:var(--gold);text-decoration:none} a:hover{text-decoration:underline}
+  .wrap{max-width:980px;margin:0 auto;padding:0 20px}
+  header.site{border-bottom:1px solid var(--line);background:rgba(13,13,18,.92)}
+  .nav{display:flex;align-items:center;justify-content:space-between;padding:12px 0;gap:12px;flex-wrap:wrap}
+  .logo{font-size:23px;font-weight:800;color:var(--gold)}
+  .logo small{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .btn{display:inline-block;border:none;cursor:pointer;border-radius:10px;padding:12px 22px;font-size:15px;font-weight:700;font-family:inherit}
+  .btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111}
+  .btn-gold:hover{filter:brightness(1.08);text-decoration:none}
+  .btn-dark{background:#252535;color:var(--text);border:1px solid var(--line)}
+  .btn-dark:hover{text-decoration:none;border-color:var(--gold)}
+  .btn-green{background:var(--green);color:#07130c}
+  .btn-green:hover{text-decoration:none}
+  .btn-red{background:#3a1620;color:#ffb3c2;border:1px solid #8a2f47}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  section.block{padding:38px 0}
+  .sec-title{font-size:28px;font-weight:800;margin-bottom:6px}
+  .sec-title span{color:var(--gold)}
+  .sec-sub{color:var(--muted);margin-bottom:22px}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:24px;margin-bottom:18px}
+  .panel h3{margin-bottom:12px;font-size:19px}
+  .panel h3 span{color:var(--gold)}
+  label.fld{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}
+  input[type=text],input[type=email],input[type=password],input[type=tel],select{
+    width:100%;background:#0a0a10;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 13px;font-family:inherit;font-size:14px}
+  input:focus,select:focus{outline:none;border-color:var(--gold)}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:700px){.row2{grid-template-columns:1fr}}
+  .tabs{display:flex;gap:8px;margin-bottom:6px}
+  .tabs button{background:#252535;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:9px 20px;font-weight:700;cursor:pointer;font-family:inherit}
+  .tabs button.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#111;border-color:transparent}
+  .pill{display:inline-block;border-radius:999px;padding:3px 14px;font-size:12.5px;font-weight:800}
+  .pill-paid{background:#123524;color:#7dffa8;border:1px solid #1f6a44}
+  .pill-free{background:#3a2430;color:#ff9a9a;border:1px solid #6b3a4a}
+  .pill-pending{background:#3a2f14;color:#ffd76a;border:1px solid #8a6d1f}
+  .pill-admin{background:#1d2f4a;color:#9cc8ff;border:1px solid #2a4a75}
+  .price-box{background:#0a0a10;border:1px solid var(--gold);border-radius:14px;padding:18px 22px;text-align:center;margin:14px 0}
+  .price-box .amount{font-size:34px;font-weight:800;color:var(--gold)}
+  .price-box .num{font-size:22px;font-weight:800;letter-spacing:1px;direction:ltr;display:inline-block}
+  .note{color:var(--muted);font-size:13.5px}
+  .req-card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+  .req-card .meta{color:var(--muted);font-size:13px}
+  .hidden{display:none!important}
+  #toast{position:fixed;bottom:22px;right:22px;z-index:120;background:#123524;color:#b9ffd2;border:1px solid #1f6a44;border-radius:12px;padding:13px 20px;font-weight:700;font-size:14px;display:none;max-width:min(92vw,480px)}
+  .up-box{border:1.5px dashed #3a3a52;border-radius:12px;padding:16px;text-align:center;cursor:pointer}
+  .up-box:hover{border-color:var(--gold)}
+  .up-box img{width:100%;border-radius:8px;margin-top:10px;display:none}
+  footer.site{border-top:1px solid var(--line);padding:26px 0 36px;color:#6d6d86;font-size:13px;text-align:center}
+</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap nav">
+    <div class="logo">Rou Loop <small>حسابي — الاشتراك والتحميل والتحديثات</small></div>
+    <nav style="display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn btn-dark" href="index.html">🏠 الرئيسية</a>
+      <a class="btn btn-dark" href="index.html#shots">🖼 السكرين شوتس</a>
+      <a class="btn btn-gold" href="#auth" id="navAuthBtn">👤 حسابي</a>
+    </nav>
+  </div>
+</header>
+
+<div class="wrap">
+  <section class="block">
+    <h2 class="sec-title">اشتراك <span>Rou Loop</span> — 50 جنيه</h2>
+    <p class="sec-sub">أنشئ حساب بالبريد الإلكتروني أو رقم التليفون، حوّل قيمة الاشتراك، ارفع سكرين شوت التحويل، وبعد موافقة الأدمن هيتفتحلك تحميل البرنامج وكل التحديثات.</p>
+
+    <div class="panel">
+      <div class="price-box">
+        <div class="amount">50 جنيه مصري</div>
+        <div style="margin-top:6px">💳 انستاباي (InstaPay): <span class="num">01090867000</span></div>
+        <div>📱 فودافون كاش (Vodafone Cash): <span class="num">01090867000</span></div>
+        <div class="note" style="margin-top:8px">حوّل على الرقم اللي فوق، وبعدين ارفع سكرين شوت التحويل من حسابك تحت. الأدمن بيراجع يدوياً وبيوافق — عادة في أقل من يوم.</div>
+      </div>
+    </div>
+
+    <!-- AUTH -->
+    <div class="panel" id="authPanel">
+      <div class="tabs">
+        <button type="button" id="tabLogin" class="on">تسجيل دخول</button>
+        <button type="button" id="tabRegister">إنشاء حساب جديد</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="row2">
+          <div>
+            <label class="fld">البريد الإلكتروني أو رقم التليفون</label>
+            <input type="text" id="liId" required placeholder="you@example.com أو 01xxxxxxxxx">
+          </div>
+          <div>
+            <label class="fld">كلمة المرور</label>
+            <input type="password" id="liPass" required>
+          </div>
+        </div>
+        <div style="margin-top:16px"><button type="submit" class="btn btn-gold">دخول ✔</button></div>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="row2">
+          <div>
+            <label class="fld">الاسم</label>
+            <input type="text" id="rgName" required placeholder="اسمك">
+          </div>
+          <div>
+            <label class="fld">رقم التليفون</label>
+            <input type="tel" id="rgPhone" placeholder="01xxxxxxxxx">
+          </div>
+        </div>
+        <div class="row2">
+          <div>
+            <label class="fld">البريد الإلكتروني</label>
+            <input type="email" id="rgEmail" required placeholder="you@example.com">
+          </div>
+          <div>
+            <label class="fld">كلمة المرور (6 أحرف على الأقل)</label>
+            <input type="password" id="rgPass" required minlength="6">
+          </div>
+        </div>
+        <div style="margin-top:16px"><button type="submit" class="btn btn-gold">إنشاء الحساب ✔</button></div>
+        <p class="note" style="margin-top:10px">حسابك بيربط البريد والتليفون باسمك — لما تدفع وتتوافق، الاشتراك بيتسجل على حسابك ويتفتحلك التحميل والتحديثات تلقائياً.</p>
+      </form>
+    </div>
+
+    <!-- LOGGED IN -->
+    <div class="hidden" id="dashPanel">
+      <div class="panel">
+        <h3>👤 حسابي</h3>
+        <p id="whoLine" style="margin-bottom:8px"></p>
+        <p id="paidLine" style="margin-bottom:14px"></p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn btn-green" id="btnDownload" href="download.php?file=setup">⬇ تحميل Rou Loop (المشتركين)</a>
+          <a class="btn btn-gold hidden" id="btnUpdate" href="download.php?file=update">🔄 تحديث جديد متاح — نزّله الآن</a>
+          <a class="btn btn-dark hidden" id="btnAdmin" href="admin.html">🛠 لوحة الأدمن</a>
+          <button type="button" class="btn btn-red" id="btnLogout">تسجيل خروج</button>
+        </div>
+        <p class="note" style="margin-top:12px" id="dlNote"></p>
+      </div>
+
+      <div class="panel" id="payPanel">
+        <h3>💳 تفعيل <span>الاشتراك</span></h3>
+        <p class="note">حوّل <b style="color:var(--gold)">50 جنيه</b> على <b style="direction:ltr;display:inline-block">01090867000</b> (انستاباي أو فودافون كاش)، وبعدين املا البيانات دي وارفع سكرين شوت التحويل. طلبك هيوصل للأدمن للمراجعة.</p>
+        <form id="reqForm">
+          <div class="row2">
+            <div>
+              <label class="fld">طريقة الدفع</label>
+              <select id="rqMethod">
+                <option value="instapay">انستاباي InstaPay</option>
+                <option value="vodafone">فودافون كاش Vodafone Cash</option>
+              </select>
+            </div>
+            <div>
+              <label class="fld">رقم التليفون اللي حوّلت منه</label>
+              <input type="tel" id="rqSender" required placeholder="01xxxxxxxxx">
+            </div>
+          </div>
+          <label class="fld">رقم العملية / مرجع التحويل (اختياري — بيظهر في إيصال التحويل)</label>
+          <input type="text" id="rqRef" maxlength="80" placeholder="مثال: 123456789">
+          <label class="fld">سكرين شوت إتمام التحويل</label>
+          <div class="up-box" id="rqUpBox">
+            <span>📷 اضغط لاختيار صورة الإيصال (JPG/PNG)</span>
+            <input type="file" id="rqFile" accept="image/*" hidden>
+            <img id="rqPrev" alt="معاينة الإيصال">
+          </div>
+          <div style="margin-top:16px"><button type="submit" class="btn btn-gold">إرسال طلب الفتح ✔</button></div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3>📨 طلباتي <span>السابقة</span></h3>
+        <div id="myReqs"></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="site">
+  <div class="wrap">Rou Loop — حسابك بيحفظ حالة اشتراكك، والتحميل والتحديثات مقفولة لغير المشتركين. واتساب: 01090867000 • تليجرام: @Rou89880</div>
+</footer>
+<div id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var toastEl=document.getElementById("toast"), toastTimer=null;
+  function toast(msg,ok){
+    toastEl.textContent=msg; toastEl.style.display="block";
+    toastEl.style.background=ok?"#123524":"#4a1622";
+    toastEl.style.borderColor=ok?"#1f6a44":"#8a2f47";
+    toastEl.style.color=ok?"#b9ffd2":"#ffc2cf";
+    clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.style.display="none";},4500);
+  }
+  var TUNNEL_BASE='https://answered-pipeline-burlington-thou.trycloudflare.com';
+  function api(action, body){
+    var hdrs={"Content-Type":"application/json"};
+    try{ var tk=localStorage.getItem("rl_token"); if(tk) hdrs["X-Token"]=tk; }catch(e){}
+    var opts={method:"POST",credentials:"include",headers:hdrs,body:JSON.stringify(body||{})};
+    return fetch("api.php?action="+action,opts).then(function(r){ if(!r.ok) throw new Error('x'); return r.json(); }).catch(function(){
+      if(TUNNEL_BASE && TUNNEL_BASE.indexOf('__')!==0) return fetch(TUNNEL_BASE+"/api.php?action="+action,opts).then(function(r){return r.json();});
+      throw new Error('noapi');
+    });
+  }
+  function $(id){return document.getElementById(id);}
+
+  var tabLogin=$("tabLogin"), tabRegister=$("tabRegister"), loginForm=$("loginForm"), registerForm=$("registerForm");
+  function showLogin(){ tabLogin.classList.add("on"); tabRegister.classList.remove("on"); loginForm.classList.remove("hidden"); registerForm.classList.add("hidden"); }
+  function showRegister(){ tabRegister.classList.add("on"); tabLogin.classList.remove("on"); registerForm.classList.remove("hidden"); loginForm.classList.add("hidden"); }
+  tabLogin.addEventListener("click",showLogin);
+  tabRegister.addEventListener("click",showRegister);
+
+  function statusPill(u, paidActive){
+    if(u.role==="admin") return '<span class="pill pill-admin">أدمن</span> <span class="pill pill-paid">مفعّل بالكامل</span>';
+    if(paidActive) return '<span class="pill pill-paid">مشترك مفعّل ✔'+(u.paid_until?' حتى '+u.paid_until:'')+'</span>';
+    return '<span class="pill pill-free">غير مشترك — التحميل مقفول</span>';
+  }
+
+  function renderDash(data){
+    var u=data.user;
+    $("authPanel").classList.add("hidden");
+    $("dashPanel").classList.remove("hidden");
+    $("whoLine").innerHTML = "أهلاً <b>"+escapeHtml(u.name)+"</b> — "+escapeHtml(u.email)+(u.phone?" • "+escapeHtml(u.phone):"");
+    $("paidLine").innerHTML = statusPill(u, data.paid_active);
+    $("btnAdmin").classList.toggle("hidden", u.role!=="admin");
+    $("payPanel").classList.toggle("hidden", !!data.paid_active);
+    var dl=$("btnDownload");
+    if(data.paid_active){
+      dl.removeAttribute("disabled"); dl.classList.remove("hidden");
+      $("dlNote").textContent="اشتراكك مفعّل: التحميل والتحديثات مفتوحين ليك. البرنامج نفسه فيه قائمة «حسابي والتحديث» بتعرف لوحده لو نزل تحديث جديد.";
+    } else {
+      dl.classList.add("hidden");
+      $("dlNote").textContent="التحميل مقفول لحد ما الأدمن يوافق على طلب الدفع بتاعك. حوّل 50 جنيه وارفع السكرين شوت من الخانة اللي تحت.";
+    }
+    loadMyRequests();
+    checkUpdate(u, data.paid_active);
+  }
+
+  function escapeHtml(s){
+    return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+
+  function checkUpdate(u, paidActive){
+    if(!paidActive){ $("btnUpdate").classList.add("hidden"); return; }
+    fetch("check-update.php?version=0.0.0",{credentials:"include"}).then(function(r){ if(!r.ok) throw new Error('x'); return r.json(); }).catch(function(){
+      if(TUNNEL_BASE && TUNNEL_BASE.indexOf('__')!==0) return fetch(TUNNEL_BASE+"/check-update.php?version=0.0.0",{credentials:"include"}).then(function(r){return r.json();});
+      throw new Error('noapi');
+    }).then(function(d){
+      if(d && d.update_available){ $("btnUpdate").textContent="🔄 تحديث "+d.latest_version+" متاح — نزّله الآن"; $("btnUpdate").classList.remove("hidden"); }
+    }).catch(function(){});
+  }
+
+  function loadMyRequests(){
+    api("my_requests",{}).then(function(d){
+      var box=$("myReqs"); box.innerHTML="";
+      if(!d.ok || !d.requests || !d.requests.length){
+        box.innerHTML='<p class="note">لسه مفيش طلبات. لو دفعت، ابعت طلبك من الخانة اللي فوق.</p>'; return;
+      }
+      d.requests.forEach(function(r){
+        var div=document.createElement("div"); div.className="req-card";
+        var st = r.status==="approved" ? '<span class="pill pill-paid">تمت الموافقة ✔ التحميل مفتوح</span>'
+               : r.status==="rejected" ? '<span class="pill pill-free">مرفوض — ابعت سكرين شوت أوضح</span>'
+               : '<span class="pill pill-pending">في المراجعة ⏳</span>';
+        var method = r.method==="vodafone" ? "فودافون كاش" : "انستاباي";
+        div.innerHTML = '<div><b>'+escapeHtml(method)+'</b> — '+escapeHtml(r.amount)+' جنيه<br><span class="meta">من رقم: '+escapeHtml(r.sender_phone)+(r.reference?' • مرجع: '+escapeHtml(r.reference):'')+'<br>'+escapeHtml(r.created_at||'')+'</span></div><div>'+st+'</div>';
+        box.appendChild(div);
+      });
+    }).catch(function(){});
+  }
+
+  function refreshMe(){
+    api("me",{}).then(function(d){
+      if(d.ok && d.user) renderDash(d);
+    }).catch(function(){});
+  }
+
+  loginForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    api("login",{identifier:$("liId").value.trim(),password:$("liPass").value}).then(function(d){
+      if(d.ok){ try{localStorage.setItem("rl_token",d.token||"");}catch(x){} toast("✔ تم تسجيل الدخول بنجاح",true); $("liPass").value=""; refreshMe(); }
+      else toast(d.message||"بيانات الدخول غير صحيحة",false);
+    }).catch(function(){ toast("تعذر الاتصال بالسيرفر — الموقع لازم يكون مستضاف (PHP) عشان الحسابات تشتغل.",false); });
+  });
+
+  registerForm.addEventListener("submit",function(e){
+    e.preventDefault();
+    api("register",{name:$("rgName").value.trim(),email:$("rgEmail").value.trim(),phone:$("rgPhone").value.trim(),password:$("rgPass").value}).then(function(d){
+      if(d.ok){ try{localStorage.setItem("rl_token",d.token||"");}catch(x){} toast("✔ تم إنشاء حسابك — حوّل 50 جنيه وارفع السكرين شوت عشان يتفتح التحميل",true); refreshMe(); }
+      else toast(d.message||"تعذر إنشاء الحساب",false);
+    }).catch(function(){ toast("تعذر الاتصال بالسيرفر — الموقع لازم يكون مستضاف (PHP) عشان الحسابات تشتغل.",false); });
+  });
+
+  $("btnLogout").addEventListener("click",function(){
+    api("logout",{}).finally(function(){
+      try{localStorage.removeItem("rl_token");}catch(x){}
+      $("dashPanel").classList.add("hidden");
+      $("authPanel").classList.remove("hidden");
+      toast("تم تسجيل الخروج",true);
+    });
+  });
+
+  // screenshot picker/preview
+  var upBox=$("rqUpBox"), upFile=$("rqFile"), upPrev=$("rqPrev");
+  upBox.addEventListener("click",function(){ upFile.click(); });
+  upFile.addEventListener("change",function(){
+    var f=upFile.files&&upFile.files[0]; if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){ upPrev.src=rd.result; upPrev.style.display="block"; };
+    rd.readAsDataURL(f);
+  });
+
+  $("reqForm").addEventListener("submit",function(e){
+    e.preventDefault();
+    var fd=new FormData();
+    fd.append("method",$("rqMethod").value);
+    fd.append("sender_phone",$("rqSender").value.trim());
+    fd.append("reference",$("rqRef").value.trim());
+    fd.append("amount","50");
+    if(upFile.files&&upFile.files[0]) fd.append("screenshot",upFile.files[0]);
+    fetch("api.php?action=create_request",{method:"POST",credentials:"include",body:fd})
+      .then(function(r){ if(!r.ok) throw new Error('x'); return r.json(); })
+      .catch(function(){
+        if(TUNNEL_BASE && TUNNEL_BASE.indexOf('__')!==0) return fetch(TUNNEL_BASE+"/api.php?action=create_request",{method:"POST",credentials:"include",body:fd}).then(function(r){return r.json();});
+        throw new Error('noapi');
+      })
+      .then(function(d){
+        if(d.ok){
+          toast("✔ وصل طلبك للأدمن — أول ما يوافق هيتفتحلك التحميل والتحديثات",true);
+          $("rqRef").value=""; upFile.value=""; upPrev.style.display="none";
+          loadMyRequests();
+        } else toast(d.message||"تعذر إرسال الطلب",false);
+      })
+      .catch(function(){ toast("تعذر الاتصال بالسيرفر",false); });
+  });
+
+  refreshMe();
+})();
+</script>
+</body>
+</html>

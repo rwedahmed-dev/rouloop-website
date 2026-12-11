@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -153,7 +153,7 @@
   /* ===== Dual backend: PC PHP server (email/pass) OR GitHub data (permanent) ===== */
   var GH_MODE = (location.hostname.indexOf('surge.sh')>=0 || location.hostname.indexOf('github.io')>=0);
   var USE_PC_API = false;
-  var TUNNEL_BASE = 'https://answered-pipeline-burlington-thou.trycloudflare.com';
+  var TUNNEL_BASE = '__TUNNEL_URL__';
   var GH_REPO = 'rwedahmed-dev/rouloop-website';
   var GH_TOKEN_KEY = 'rouloopGhToken';
   var DATA = null, DATA_SHA = null, saveTimer = null;

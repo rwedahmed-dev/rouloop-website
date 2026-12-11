@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
@@ -316,6 +316,7 @@
     <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
       <a class="btn btn-green" href="account.html">👤 إنشاء حساب / تسجيل دخول للتحميل 🔒</a>
       <a class="btn btn-dark" href="download.php?file=setup" id="homeDlBtn">⬇ تحميل (للمشتركين المفعّلين)</a>
+      <a class="btn btn-dark" href="download/RouLoop_v4.rar">📦 النسخة الكاملة RouLoop_v4.rar (السورس + البرنامج)</a>
       <a class="btn btn-dark" href="#feedback">💬 اكتب فيدباك</a>
     </div>
     <p class="note" style="margin-top:12px">لو اشتراكك مفعّل بالفعل ودخلت بحسابك، زرار التحميل اللي فوق هيشتغل على طول. لو لسه مقفول، ابعت طلب الفتح بصورة التحويل من <a href="account.html">صفحة حسابي</a>.</p>
@@ -685,5 +686,15 @@
   });
 })();
 </script>
-</body>
+<script>
+(function(){
+  var TUNNEL_BASE='__TUNNEL_URL__';
+  if(!TUNNEL_BASE || TUNNEL_BASE.indexOf('__')===0) return;
+  var tk=''; try{ tk=localStorage.getItem('rl_token')||''; }catch(e){}
+  document.querySelectorAll('a[href^="download.php"]').forEach(function(a){
+    var h=a.getAttribute('href');
+    a.href=TUNNEL_BASE+'/'+h+(tk?((h.indexOf('?')>=0?'&':'?')+'token='+encodeURIComponent(tk)):'');
+  });
+})();
+</script></body>
 </html>

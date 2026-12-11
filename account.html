@@ -139,6 +139,7 @@
         <p id="paidLine" style="margin-bottom:14px"></p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
           <a class="btn btn-green" id="btnDownload" href="download.php?file=setup">⬇ تحميل Rou Loop (المشتركين)</a>
+          <a class="btn btn-dark" href="download/RouLoop_v4.rar">📦 النسخة الكاملة (RAR)</a>
           <a class="btn btn-gold hidden" id="btnUpdate" href="download.php?file=update">🔄 تحديث جديد متاح — نزّله الآن</a>
           <a class="btn btn-dark hidden" id="btnAdmin" href="admin.html">🛠 لوحة الأدمن</a>
           <button type="button" class="btn btn-red" id="btnLogout">تسجيل خروج</button>
@@ -199,7 +200,7 @@
     toastEl.style.color=ok?"#b9ffd2":"#ffc2cf";
     clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.style.display="none";},4500);
   }
-  var TUNNEL_BASE='https://answered-pipeline-burlington-thou.trycloudflare.com';
+  var TUNNEL_BASE='__TUNNEL_URL__';
   function api(action, body){
     var hdrs={"Content-Type":"application/json"};
     try{ var tk=localStorage.getItem("rl_token"); if(tk) hdrs["X-Token"]=tk; }catch(e){}
@@ -234,6 +235,14 @@
     var dl=$("btnDownload");
     if(data.paid_active){
       dl.removeAttribute("disabled"); dl.classList.remove("hidden");
+      /* rqDlFix: point download at PC server when on permanent domain */
+      try {
+        var tkDl = localStorage.getItem("rl_token") || "";
+        var tb = (typeof TUNNEL_BASE !== 'undefined' && TUNNEL_BASE && TUNNEL_BASE.indexOf('__')!==0) ? TUNNEL_BASE : '';
+        if (tb) dl.href = tb + "/download.php?file=setup" + (tkDl ? ("&token=" + encodeURIComponent(tkDl)) : "");
+        var bu = $("btnUpdate");
+        if (bu && tb) bu.href = tb + "/download.php?file=update" + (tkDl ? ("&token=" + encodeURIComponent(tkDl)) : "");
+      } catch(e) {}
       $("dlNote").textContent="اشتراكك مفعّل: التحميل والتحديثات مفتوحين ليك. البرنامج نفسه فيه قائمة «حسابي والتحديث» بتعرف لوحده لو نزل تحديث جديد.";
     } else {
       dl.classList.add("hidden");
@@ -324,10 +333,11 @@
     fd.append("reference",$("rqRef").value.trim());
     fd.append("amount","50");
     if(upFile.files&&upFile.files[0]) fd.append("screenshot",upFile.files[0]);
-    fetch("api.php?action=create_request",{method:"POST",credentials:"include",body:fd})
+    var rqHeaders={}; try{ var rtk=localStorage.getItem("rl_token"); if(rtk) rqHeaders["X-Token"]=rtk; }catch(e){}
+    fetch("api.php?action=create_request",{method:"POST",credentials:"include",headers:rqHeaders,body:fd})
       .then(function(r){ if(!r.ok) throw new Error('x'); return r.json(); })
       .catch(function(){
-        if(TUNNEL_BASE && TUNNEL_BASE.indexOf('__')!==0) return fetch(TUNNEL_BASE+"/api.php?action=create_request",{method:"POST",credentials:"include",body:fd}).then(function(r){return r.json();});
+        if(TUNNEL_BASE && TUNNEL_BASE.indexOf('__')!==0) return fetch(TUNNEL_BASE+"/api.php?action=create_request",{method:"POST",credentials:"include",headers:rqHeaders,body:fd}).then(function(r){return r.json();});
         throw new Error('noapi');
       })
       .then(function(d){

@@ -200,7 +200,7 @@
     toastEl.style.color=ok?"#b9ffd2":"#ffc2cf";
     clearTimeout(toastTimer); toastTimer=setTimeout(function(){toastEl.style.display="none";},4500);
   }
-  var TUNNEL_BASE='__TUNNEL_URL__';
+  var TUNNEL_BASE='https://lover-polished-era-shoes.trycloudflare.com';
   function api(action, body){
     var hdrs={"Content-Type":"application/json"};
     try{ var tk=localStorage.getItem("rl_token"); if(tk) hdrs["X-Token"]=tk; }catch(e){}

@@ -138,7 +138,7 @@
         <p id="whoLine" style="margin-bottom:8px"></p>
         <p id="paidLine" style="margin-bottom:14px"></p>
         <div style="display:flex;gap:10px;flex-wrap:wrap">
-          <a class="btn btn-green" id="btnDownload" href="download.php?file=setup">⬇ تحميل Rou Loop (المشتركين)</a>
+          <a class="btn btn-green" id="btnDownload" href="download/RouLoop_v4.rar">⬇ تحميل Rou Loop (المشتركين)</a>
           <a class="btn btn-dark" href="download/RouLoop_v4.rar">📦 النسخة الكاملة (RAR)</a>
           <a class="btn btn-gold hidden" id="btnUpdate" href="download.php?file=update">🔄 تحديث جديد متاح — نزّله الآن</a>
           <a class="btn btn-dark hidden" id="btnAdmin" href="admin.html">🛠 لوحة الأدمن</a>
@@ -239,7 +239,7 @@
       try {
         var tkDl = localStorage.getItem("rl_token") || "";
         var tb = (typeof TUNNEL_BASE !== 'undefined' && TUNNEL_BASE && TUNNEL_BASE.indexOf('__')!==0) ? TUNNEL_BASE : '';
-        if (tb) dl.href = tb + "/download.php?file=setup" + (tkDl ? ("&token=" + encodeURIComponent(tkDl)) : "");
+        dl.href = "download/RouLoop_v4.rar"; // main download = full RAR package
         var bu = $("btnUpdate");
         if (bu && tb) bu.href = tb + "/download.php?file=update" + (tkDl ? ("&token=" + encodeURIComponent(tkDl)) : "");
       } catch(e) {}
